@@ -23,6 +23,7 @@ val mockServerUrl = "http://10.0.2.2:8080"
 android {
     //noinspection GradleDependency
     compileSdk = libs.versions.androidCompileSdkVersion.get().toInt()
+    compileSdkMinor = libs.versions.androidCompileSdkMinorVersion.get().toInt()
 
     defaultConfig {
         applicationId = "jp.kztproject.rewardedtodo"

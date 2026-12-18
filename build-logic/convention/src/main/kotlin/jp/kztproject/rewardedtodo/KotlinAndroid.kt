@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
         compileSdk = libs.findVersion("androidCompileSdkVersion").get().requiredVersion.toInt()
+        compileSdkMinor = libs.findVersion("androidCompileSdkMinorVersion").get().requiredVersion.toInt()
 
         defaultConfig.apply {
             minSdk = 31
