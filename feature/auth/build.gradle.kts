@@ -11,7 +11,6 @@ dependencies {
     implementation(project(path = ":domain:todo"))
 
     implementation(libs.core.ktx)
-    implementation(libs.material)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.androidx.compose.foundation)

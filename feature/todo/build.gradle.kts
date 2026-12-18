@@ -25,7 +25,6 @@ dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
     implementation(libs.fragment.ktx)
-    implementation(libs.material)
 
     // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))

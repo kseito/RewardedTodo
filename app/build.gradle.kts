@@ -141,7 +141,6 @@ dependencies {
     implementation(libs.kotlin.stdlib)
 
     implementation(libs.activity.compose)
-    implementation(libs.material)
     implementation(libs.preference)
     implementation(libs.datastore.preferences)
     implementation(libs.androidx.browser)
