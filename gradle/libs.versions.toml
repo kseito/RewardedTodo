@@ -12,7 +12,6 @@ android-gradle-plugin = "9.5.3"
 androidx-browser = "1.10.0"
 activity-compose = "1.13.0"
 constraintlayout-compose = "1.1.2"
-compose-material = "1.7.8"
 compose = "2026.09.00"
 core-ktx = "1.19.1"
 coroutines = "1.11.0"
@@ -56,12 +55,10 @@ androidx-compose-foundation = { group = "androidx.compose.foundation", name = "f
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-androidx-compose-material-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "compose-material"}
 androidx-compose-livedata = { group = "androidx.compose.runtime", name = "runtime-livedata" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayout-compose" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin"}
-compose-material-icon-core = { group = "androidx.compose.material", name = "material-icons-core", version.ref = "compose-material"}
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx"}
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines"}
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines"}
