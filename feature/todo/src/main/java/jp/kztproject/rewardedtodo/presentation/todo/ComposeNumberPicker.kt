@@ -9,9 +9,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.lang.Math.abs
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.painterResource
+import jp.kztproject.rewardedtodo.common.ui.R as UiResources
 
 /**
  * https://gist.github.com/vganin/a9a84653a9f48a2d669910fbd48e32d5
@@ -97,7 +96,7 @@ fun NumberPicker(
     ) {
         val spacing = 4.dp
 
-        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null)
+        Icon(painterResource(UiResources.drawable.ic_keyboard_arrow_up), contentDescription = null)
 
         Spacer(modifier = Modifier.height(spacing))
 
@@ -130,7 +129,7 @@ fun NumberPicker(
 
         Spacer(modifier = Modifier.height(spacing))
 
-        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
+        Icon(painterResource(UiResources.drawable.ic_keyboard_arrow_down), contentDescription = null)
     }
 }
 
