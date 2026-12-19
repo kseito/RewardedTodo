@@ -18,6 +18,7 @@ import jp.kztproject.rewardedtodo.application.reward.usecase.RecoverLotteryUseCa
 import kotlinx.coroutines.CancellationException
 import jp.kztproject.rewardedtodo.domain.reward.RewardInput
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,9 +55,17 @@ class RewardListViewModel @Inject constructor(
         field = MutableStateFlow(false)
     val isRecovering = MutableStateFlow(false)
 
+    /** 報酬一覧を一度も取得し終えていない間は true。 */
+    val isInitialLoading: StateFlow<Boolean>
+        field = MutableStateFlow(true)
+
+    private var hasLoadedRewards = false
+    private var initialLoadJob: Job? = null
+
     private suspend fun reloadRewards(reportError: Boolean = true) {
         try {
             rewardsState.value = getRewardsUseCase.execute()
+            hasLoadedRewards = true
         } catch (
             e: CancellationException,
         ) {
@@ -64,15 +73,17 @@ class RewardListViewModel @Inject constructor(
         } catch (e: Exception) {
             if (reportError) result.value = Result.failure(e)
         }
+        isInitialLoading.value = false
     }
 
     // ポイント再取得を駆動するトリガー。抽選後など、値の変化を能動的に反映したいときに発火する。
     // ネットワークモードの getNumberOfTicket() はワンショットFlowのため、購読しっぱなしでは
     // 抽選後に再emitされない。トリガーで再フェッチして両モードに対応する。
-    // replay=0 にして再購読時の信号再生による二重フェッチを防ぎ、extraBufferCapacity=1 で
-    // 購読中の tryEmit を確実にバッファする。
+    // extraBufferCapacity=1 で購読中の tryEmit を確実にバッファする。
     private val pointRefreshTrigger = MutableSharedFlow<Unit>(replay = 0, extraBufferCapacity = 1)
 
+    // 一度購読を始めたら ViewModel が破棄されるまで止めない。
+    // タブを離れて戻ってきたときに onStart から再取得されないようにするため。
     val rewardPoint: StateFlow<Int> = pointRefreshTrigger
         .onStart { emit(Unit) }
         .flatMapLatest {
@@ -88,7 +99,7 @@ class RewardListViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.Lazily,
             initialValue = 0,
         )
     val result: StateFlow<Result<Unit>?>
@@ -105,13 +116,14 @@ class RewardListViewModel @Inject constructor(
         field = MutableStateFlow(false)
 
     /**
-     * 画面を表示したときにチケット残数を引き直す。
+     * 画面を表示したときに呼ぶ。報酬一覧をまだ取得できていなければ取得する。
      *
-     * サーバー経由の取得はワンショットで、Todoタブでタスクを完了しても自動では反映されない。
-     * ユーザーの操作ではないためインジケータは出さない。
+     * 取得済みなら一覧もチケット残数も引き直さない。最新化はプルリフレッシュで行う。
      */
-    fun refreshPointSilently() {
-        refresh()
+    fun loadRewardsIfNeeded() {
+        if (!hasLoadedRewards && initialLoadJob?.isActive != true) {
+            initialLoadJob = viewModelScope.launch { reloadRewards() }
+        }
         recoverLottery()
     }
 
