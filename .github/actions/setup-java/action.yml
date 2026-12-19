@@ -13,7 +13,7 @@ inputs:
   cache:
     description: 'Package manager to cache'
     required: false
-    default: 'gradle'
+    default: ''
 
 runs:
   using: 'composite'
