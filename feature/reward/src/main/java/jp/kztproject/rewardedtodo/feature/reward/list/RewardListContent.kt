@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +45,8 @@ import jp.kztproject.rewardedtodo.domain.reward.RewardDescription
 import jp.kztproject.rewardedtodo.domain.reward.RewardId
 import jp.kztproject.rewardedtodo.domain.reward.RewardName
 import jp.kztproject.rewardedtodo.presentation.reward.R
+import androidx.compose.ui.res.painterResource
+import jp.kztproject.rewardedtodo.common.ui.R as UiResources
 
 @Composable
 internal fun RewardListContent(
@@ -87,7 +86,7 @@ internal fun RewardListContent(
                         horizontalArrangement = Arrangement.spacedBy(9.dp),
                     ) {
                         Icon(
-                            Icons.Default.ConfirmationNumber,
+                            painterResource(UiResources.drawable.ic_confirmation_number),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(34.dp),
@@ -151,7 +150,11 @@ internal fun RewardListContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = onAddNewRewardClick, enabled = !isLottering) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        painterResource(UiResources.drawable.ic_add),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Text(stringResource(R.string.reward_add))
                 }
             }

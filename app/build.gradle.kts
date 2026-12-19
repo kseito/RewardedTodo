@@ -142,7 +142,6 @@ dependencies {
     implementation(libs.kotlin.stdlib)
 
     implementation(libs.activity.compose)
-    implementation(libs.material)
     implementation(libs.preference)
     implementation(libs.datastore.preferences)
     implementation(libs.androidx.browser)
@@ -152,7 +151,6 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.compose.material.icon.core)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.lifecycle.viewmodel.navigation3)

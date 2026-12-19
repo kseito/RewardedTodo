@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +31,8 @@ import jp.kztproject.rewardedtodo.domain.reward.Reward
 import jp.kztproject.rewardedtodo.domain.reward.RewardDescription
 import jp.kztproject.rewardedtodo.domain.reward.RewardId
 import jp.kztproject.rewardedtodo.domain.reward.RewardName
+import androidx.compose.ui.res.painterResource
+import jp.kztproject.rewardedtodo.common.ui.R as UiResources
 
 @Composable
 internal fun RewardItem(reward: Reward, onRewardItemClick: (Reward) -> Unit) {
@@ -66,7 +66,7 @@ internal fun RewardItem(reward: Reward, onRewardItemClick: (Reward) -> Unit) {
                 ) {
                     if (reward.needRepeat) {
                         Icon(
-                            imageVector = Icons.Filled.Repeat,
+                            painter = painterResource(UiResources.drawable.ic_repeat),
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,

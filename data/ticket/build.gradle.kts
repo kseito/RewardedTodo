@@ -10,7 +10,6 @@ dependencies {
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
-    implementation(libs.material)
     implementation(libs.datastore.preferences)
 
     // Network

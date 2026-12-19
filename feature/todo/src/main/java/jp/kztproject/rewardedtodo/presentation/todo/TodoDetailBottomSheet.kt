@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,6 +40,7 @@ import jp.kztproject.rewardedtodo.domain.todo.EditingTodo
 import jp.kztproject.rewardedtodo.domain.todo.Todo
 import jp.kztproject.rewardedtodo.common.ui.theme.RewardedTodoScheme
 import jp.kztproject.rewardedtodo.feature.todo.R
+import jp.kztproject.rewardedtodo.common.ui.R as UiResources
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,7 +157,10 @@ private fun TodoDetailBottomSheetContent(
                 enabled = !isSaving && ticketCount < 100,
                 modifier = Modifier.size(52.dp),
             ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.todo_increase_tickets))
+                Icon(
+                    painterResource(UiResources.drawable.ic_add),
+                    contentDescription = stringResource(R.string.todo_increase_tickets),
+                )
             }
         }
         Spacer(Modifier.height(12.dp))
