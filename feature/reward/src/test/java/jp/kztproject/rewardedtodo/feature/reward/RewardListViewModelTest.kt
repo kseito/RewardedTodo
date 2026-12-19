@@ -2,6 +2,7 @@ package jp.kztproject.rewardedtodo.feature.reward
 
 import jp.kztproject.rewardedtodo.application.reward.usecase.RecoverLotteryUseCase
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import jp.kztproject.rewardedtodo.application.reward.usecase.BatchLotteryUseCase
 import jp.kztproject.rewardedtodo.application.reward.usecase.DeleteRewardUseCase
@@ -87,6 +88,68 @@ class RewardListViewModelTest {
         viewModel.refresh()
         val rewardList = viewModel.rewardList.first { it.isNotEmpty() }
         rewardList.size shouldBe 1
+    }
+
+    @Test
+    fun `isInitialLoading is true until rewards are fetched for the first time`() = runTest {
+        viewModel.isInitialLoading.value shouldBe true
+
+        viewModel.loadRewardsIfNeeded()
+
+        viewModel.isInitialLoading.first { !it } shouldBe false
+        viewModel.rewardList.value.size shouldBe 1
+    }
+
+    @Test
+    fun `isInitialLoading clears even when the first fetch fails`() = runTest {
+        coEvery { mockGetRewardsUseCase.execute() } throws RuntimeException("network error")
+
+        viewModel.loadRewardsIfNeeded()
+
+        viewModel.isInitialLoading.first { !it } shouldBe false
+        viewModel.result.first { it != null }?.isFailure shouldBe true
+    }
+
+    @Test
+    fun `loadRewardsIfNeeded does not show the pull-to-refresh indicator`() = runTest {
+        var isRefreshingWhileFetching: Boolean? = null
+        coEvery { mockGetRewardsUseCase.execute() } coAnswers {
+            isRefreshingWhileFetching = viewModel.isRefreshing.value
+            listOf(DummyCreator.createDummyReward())
+        }
+
+        viewModel.loadRewardsIfNeeded()
+
+        viewModel.isInitialLoading.first { !it } shouldBe false
+        isRefreshingWhileFetching shouldBe false
+    }
+
+    @Test
+    fun `loadRewardsIfNeeded fetches neither rewards nor point once rewards are loaded`() = runTest {
+        val collector = backgroundScope.launch { viewModel.rewardPoint.collect {} }
+        viewModel.rewardPoint.first { it == 10 } shouldBe 10
+        viewModel.loadRewardsIfNeeded()
+        viewModel.isInitialLoading.first { !it } shouldBe false
+
+        viewModel.loadRewardsIfNeeded()
+        viewModel.loadRewardsIfNeeded()
+
+        coVerify(exactly = 1) { mockGetRewardsUseCase.execute() }
+        coVerify(exactly = 1) { mockGetPointUseCase.execute() }
+        collector.cancel()
+    }
+
+    @Test
+    fun `loadRewardsIfNeeded retries loading rewards when the first fetch failed`() = runTest {
+        coEvery { mockGetRewardsUseCase.execute() } throws RuntimeException("network error") andThen
+            listOf(DummyCreator.createDummyReward())
+
+        viewModel.loadRewardsIfNeeded()
+        viewModel.isInitialLoading.first { !it } shouldBe false
+        viewModel.loadRewardsIfNeeded()
+
+        viewModel.rewardList.first { it.isNotEmpty() }.size shouldBe 1
+        coVerify(exactly = 2) { mockGetRewardsUseCase.execute() }
     }
 
     @Test
