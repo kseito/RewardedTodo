@@ -3,6 +3,7 @@ package jp.kztproject.rewardedtodo.feature.reward.list
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,6 +53,7 @@ import jp.kztproject.rewardedtodo.presentation.reward.R
 @Composable
 internal fun RewardListContent(
     rewards: List<Reward>,
+    isInitialLoading: Boolean,
     ticket: Int,
     isSingleLottering: Boolean,
     isBatchLottering: Boolean,
@@ -156,7 +158,16 @@ internal fun RewardListContent(
                 }
             }
         }
-        if (rewards.isEmpty()) {
+        if (isInitialLoading) {
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.testTag("reward_list_loading"))
+                }
+            }
+        } else if (rewards.isEmpty()) {
             item {
                 Text(
                     text = stringResource(R.string.reward_empty),
@@ -203,6 +214,24 @@ fun RewardListDarkPreview() {
     RewardListThemedPreview(true)
 }
 
+@Preview
+@Composable
+fun RewardListInitialLoadingPreview() {
+    MaterialTheme(colorScheme = RewardedTodoScheme(false)) {
+        RewardListContent(
+            rewards = emptyList(),
+            isInitialLoading = true,
+            ticket = 0,
+            isSingleLottering = false,
+            isBatchLottering = false,
+            onSingleLottery = {},
+            onBatchLottery = {},
+            onRewardItemClick = {},
+            onAddNewRewardClick = {},
+        )
+    }
+}
+
 @Composable
 private fun RewardListThemedPreview(isDark: Boolean) {
     MaterialTheme(colorScheme = RewardedTodoScheme(isDark)) {
@@ -216,6 +245,7 @@ private fun RewardListThemedPreview(isDark: Boolean) {
                     index != 3,
                 )
             },
+            isInitialLoading = false,
             ticket = 256,
             isSingleLottering = false,
             isBatchLottering = false,
