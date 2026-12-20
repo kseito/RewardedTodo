@@ -140,6 +140,26 @@ class RewardListViewModelTest {
     }
 
     @Test
+    fun `loadRewardsIfNeeded retries loading point when the last point fetch failed`() = runTest {
+        coEvery { mockGetPointUseCase.execute() } returnsMany listOf(
+            flow { throw RuntimeException("network error") },
+            flowOf(NumberOfTicket(10)),
+        )
+        val collector = backgroundScope.launch { viewModel.rewardPoint.collect {} }
+        viewModel.loadRewardsIfNeeded()
+        viewModel.result.first { it != null }?.isFailure shouldBe true
+        viewModel.isInitialLoading.first { !it } shouldBe false
+
+        viewModel.loadRewardsIfNeeded()
+
+        viewModel.rewardPoint.first { it == 10 } shouldBe 10
+        viewModel.loadRewardsIfNeeded()
+        coVerify(exactly = 2) { mockGetPointUseCase.execute() }
+        coVerify(exactly = 1) { mockGetRewardsUseCase.execute() }
+        collector.cancel()
+    }
+
+    @Test
     fun `loadRewardsIfNeeded retries loading rewards when the first fetch failed`() = runTest {
         coEvery { mockGetRewardsUseCase.execute() } throws RuntimeException("network error") andThen
             listOf(DummyCreator.createDummyReward())
