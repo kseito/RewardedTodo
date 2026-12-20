@@ -61,6 +61,7 @@ class RewardListViewModel @Inject constructor(
 
     private var hasLoadedRewards = false
     private var initialLoadJob: Job? = null
+    private var hasPointLoadFailed = false
 
     private suspend fun reloadRewards(reportError: Boolean = true) {
         try {
@@ -91,8 +92,12 @@ class RewardListViewModel @Inject constructor(
             // 外側に置くと例外で StateFlow の収集が止まり、以降のトリガーで復帰できなくなる。
             flow { emitAll(getPointUseCase.execute()) }
                 .map { it.value }
-                .onEach { isRefreshing.value = false }
+                .onEach {
+                    hasPointLoadFailed = false
+                    isRefreshing.value = false
+                }
                 .catch {
+                    hasPointLoadFailed = true
                     result.value = Result.failure(it)
                     isRefreshing.value = false
                 }
@@ -119,10 +124,14 @@ class RewardListViewModel @Inject constructor(
      * 画面を表示したときに呼ぶ。報酬一覧をまだ取得できていなければ取得する。
      *
      * 取得済みなら一覧もチケット残数も引き直さない。最新化はプルリフレッシュで行う。
+     * ただしチケット残数の直前の取得が失敗していた場合は取り直す。
      */
     fun loadRewardsIfNeeded() {
         if (!hasLoadedRewards && initialLoadJob?.isActive != true) {
             initialLoadJob = viewModelScope.launch { reloadRewards() }
+        }
+        if (hasPointLoadFailed) {
+            pointRefreshTrigger.tryEmit(Unit)
         }
         recoverLottery()
     }
