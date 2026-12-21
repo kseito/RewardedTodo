@@ -1,0 +1,13 @@
+appId: jp.kztproject.rewardedtodo.debug
+---
+# アプリデータを消去して起動し、認証画面が出るまで待つ。
+# clearState直後の起動では、OSが起動途中のプロセスをkillして白画面のまま止まることがあるため、
+# 認証画面が出なければ起動からやり直す。
+- clearState
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Connect to Todoist"
+          timeout: 30000
