@@ -6,8 +6,7 @@ tags:
 ---
 # 設定画面からログアウトすると認証画面へ戻る。
 - runScript: stubs/reset.js
-- clearState
-- launchApp
+- runFlow: subflows/launch-with-clean-state.yaml
 - runFlow: subflows/authenticate.yaml
 
 - tapOn:
