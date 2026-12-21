@@ -69,6 +69,16 @@ abstract class AndroidJacocoConventionPlugin @Inject constructor(private val arc
             )
         }
 
+        // exec の出力先は AGP 設定で複数候補がありうるため両方から拾う。
+        // build ディレクトリ全体を起点にすると jacocoVrtReport の出力まで入力に含まれ、
+        // 両タスクを同時に実行したときに Gradle が暗黙の依存として検出して失敗する。
+        fun execFiles() = listOf(
+            objectFactory.fileTree().setDir(buildDirFile.resolve("jacoco"))
+                .include("testDebugUnitTest.exec"),
+            objectFactory.fileTree().setDir(buildDirFile.resolve("outputs/unit_test_code_coverage"))
+                .include("**/*.exec"),
+        )
+
         val androidComponents = extensions.getByType<ApplicationAndroidComponentsExtension>()
         androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
             val allJars: ListProperty<RegularFile> = objectFactory.listProperty(RegularFile::class.java)
@@ -103,14 +113,7 @@ abstract class AndroidJacocoConventionPlugin @Inject constructor(private val arc
                     variant.sources.kotlin.toFilePaths(),
                 )
 
-                // exec の出力先は AGP 設定で複数候補がありうるため build ディレクトリを横断して拾う。
-                executionData.setFrom(
-                    objectFactory.fileTree().setDir(buildDirFile)
-                        .include(
-                            "**/jacoco/testDebugUnitTest.exec",
-                            "**/outputs/unit_test_code_coverage/**/*.exec",
-                        ),
-                )
+                executionData.setFrom(execFiles())
 
                 reports {
                     html.required.set(true)
@@ -156,13 +159,7 @@ abstract class AndroidJacocoConventionPlugin @Inject constructor(private val arc
                     },
                 )
 
-                executionData.setFrom(
-                    objectFactory.fileTree().setDir(buildDirFile)
-                        .include(
-                            "**/jacoco/testDebugUnitTest.exec",
-                            "**/outputs/unit_test_code_coverage/**/*.exec",
-                        ),
-                )
+                executionData.setFrom(execFiles())
 
                 violationRules {
                     rule {

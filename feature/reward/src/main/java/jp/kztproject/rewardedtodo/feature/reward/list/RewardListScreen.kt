@@ -133,10 +133,10 @@ private fun RewardListScreen(
     val hasPending by viewModel.hasPendingLottery.collectAsStateWithLifecycle()
     val isRecovering by viewModel.isRecovering.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isInitialLoading by viewModel.isInitialLoading.collectAsStateWithLifecycle()
 
-    // 他のタブでチケットを獲得していても反映されるよう、表示のたびに引き直す
     LaunchedEffect(Unit) {
-        viewModel.refreshPointSilently()
+        viewModel.loadRewardsIfNeeded()
     }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -157,6 +157,7 @@ private fun RewardListScreen(
                 }
                 RewardListContent(
                     rewards = rewards,
+                    isInitialLoading = isInitialLoading,
                     ticket = ticket,
                     isSingleLottering = isSingleLottering || hasPending || isRecovering,
                     isBatchLottering = isBatchLottering,

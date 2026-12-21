@@ -1,7 +1,8 @@
 appId: jp.kztproject.rewardedtodo.debug
 ---
 # フェイクが配信した "Earn Ticket" タスクを完了し、サーバーが加算したチケットを受け取る。
-# Reward画面は表示のたびに残数を引き直すため、プルリフレッシュは不要。
+# Reward画面はタブ復帰時に残数を引き直さないため、プルリフレッシュで最新化する。
+# サーバー側の加算より先にリフレッシュすると0枚のままになるため、増えるまで繰り返す。
 - tapOn:
     text: "Todo"
 - extendedWaitUntil:
@@ -19,6 +20,22 @@ appId: jp.kztproject.rewardedtodo.debug
     visible:
       id: "ticket_count"
     timeout: 15000
+- repeat:
+    times: 5
+    while:
+      visible:
+        id: "ticket_count"
+        text: "0 tickets"
+    commands:
+      - swipe:
+          start: 50%, 40%
+          end: 50%, 90%
+      - extendedWaitUntil:
+          notVisible:
+            id: "ticket_count"
+            text: "0 tickets"
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     notVisible:
       id: "ticket_count"

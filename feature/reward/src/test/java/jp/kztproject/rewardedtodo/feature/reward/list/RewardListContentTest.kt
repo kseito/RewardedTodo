@@ -23,6 +23,7 @@ class RewardListContentTest {
         composeRule.setContent {
             RewardListContent(
                 rewards = emptyList(),
+                isInitialLoading = false,
                 ticket = balance.intValue,
                 isSingleLottering = false,
                 isBatchLottering = false,
@@ -39,5 +40,43 @@ class RewardListContentTest {
         composeRule.runOnIdle { balance.intValue = 0 }
         composeRule.onNodeWithTag("ticket_count").assertTextEquals("0 tickets")
         composeRule.onNodeWithText("1 ticket").assertExists()
+    }
+
+    @Test
+    fun `initial loading shows progress in place of the empty message`() {
+        composeRule.setContent {
+            RewardListContent(
+                rewards = emptyList(),
+                isInitialLoading = true,
+                ticket = 0,
+                isSingleLottering = false,
+                isBatchLottering = false,
+                onSingleLottery = {},
+                onBatchLottery = {},
+                onRewardItemClick = {},
+                onAddNewRewardClick = {},
+            )
+        }
+        composeRule.onNodeWithTag("reward_list_loading").assertExists()
+        composeRule.onNodeWithText("Add a reward to build your lineup.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `empty message appears once initial loading finishes`() {
+        composeRule.setContent {
+            RewardListContent(
+                rewards = emptyList(),
+                isInitialLoading = false,
+                ticket = 0,
+                isSingleLottering = false,
+                isBatchLottering = false,
+                onSingleLottery = {},
+                onBatchLottery = {},
+                onRewardItemClick = {},
+                onAddNewRewardClick = {},
+            )
+        }
+        composeRule.onNodeWithTag("reward_list_loading").assertDoesNotExist()
+        composeRule.onNodeWithText("Add a reward to build your lineup.").assertExists()
     }
 }
