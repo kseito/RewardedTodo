@@ -25,6 +25,8 @@ maestro test maestro-tests/
 maestro test maestro-tests/edit-todo-flow.yaml
 ```
 
+各フローは `subflows/launch-with-clean-state.yaml` でアプリデータを消去して起動し、認証画面が出るまで待つ。認証画面が出ないまま止まった場合は起動からやり直す。
+
 各フローはTodoist連携済みを前提とする。`e2e` ビルドタイプでは認可がブラウザを介さず完了するため、`subflows/authenticate.yaml` を呼ぶだけで連携済みの状態を作れる。
 
 このモック実装は `app/src/e2e/` にしか存在しないため、配布される `debug` / `release` のAPKには含まれない。
