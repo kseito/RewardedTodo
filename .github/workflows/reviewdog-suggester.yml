@@ -13,6 +13,7 @@ jobs:
       - uses: ./.github/actions/setup-java
         with:
           cache: ''
+      - uses: ./.github/actions/setup-gradle
       - run: git fetch origin main
       - run: ./gradlew spotlessKotlinApply
       - uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
