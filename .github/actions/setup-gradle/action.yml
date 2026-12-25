@@ -6,6 +6,10 @@ inputs:
     description: 'Whether to clean up Gradle home cache'
     required: false
     default: 'true'
+  cache-read-only:
+    description: 'Whether to only restore the Gradle cache without saving it'
+    required: false
+    default: 'true'
   gradle-version:
     description: 'Gradle version to use (if not using wrapper)'
     required: false
@@ -17,4 +21,5 @@ runs:
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         gradle-home-cache-cleanup: ${{ inputs.gradle-home-cache-cleanup }}
+        cache-read-only: ${{ inputs.cache-read-only }}
         gradle-version: ${{ inputs.gradle-version }}
