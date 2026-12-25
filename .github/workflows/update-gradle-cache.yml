@@ -1,0 +1,45 @@
+name: Update Gradle cache
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: update-gradle-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-gradle-cache:
+    name: Update Gradle cache
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up JDK
+        uses: ./.github/actions/setup-java
+
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-read-only: 'false'
+
+      - name: Run tasks used by CI
+        run: >
+          ./gradlew --continue
+          assembleDebug
+          assembleE2e
+          syncWireMockJar
+          detekt
+          detektCustomRules
+          lintDebug
+          testDebugUnitTest
+          :app:jacocoVrtReport
+          spotlessKotlinCheck
