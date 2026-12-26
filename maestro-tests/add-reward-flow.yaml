@@ -8,10 +8,7 @@ tags:
     file: stubs/reward-server.js
     env:
       REWARD_CASE: add
-- clearState
-- launchApp
-
-# Wait for the initial screen to finish rendering; cold start/JIT is slow on CI
+- runFlow: subflows/launch-with-clean-state.yaml
 - runFlow: subflows/authenticate.yaml
 
 # Navigate to Reward tab
