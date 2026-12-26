@@ -13,12 +13,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import jp.kztproject.rewardedtodo.common.ui.theme.RewardedTodoScheme
 import jp.kztproject.rewardedtodo.domain.reward.*
 import jp.kztproject.rewardedtodo.feature.reward.detail.ErrorMessageClassifier
 import jp.kztproject.rewardedtodo.presentation.reward.R
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun AcquiredRewardScreen(viewModel: AcquiredRewardViewModel = hiltViewModel()) {
@@ -41,7 +39,8 @@ internal fun AcquiredRewardContent(
     onMore: () -> Unit,
     onUse: (AcquiredReward) -> Unit,
 ) {
-    var selected by remember { mutableStateOf<AcquiredReward?>(null) }
+    var selected by remember { mutableStateOf<VoucherStack?>(null) }
+    val stacks = remember(state.items) { state.items.toVoucherStacks() }
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,8 +68,8 @@ internal fun AcquiredRewardContent(
         }
         if (state.loaded && state.items.isEmpty()) Text(stringResource(R.string.reward_inventory_empty))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(state.items, key = { it.id.value }) { reward ->
-                AcquiredRewardCard(reward, !state.loading) { selected = reward }
+            items(stacks, key = { it.key }) { stack ->
+                RewardVoucher(stack, !state.loading) { selected = stack }
             }
             if (state.cursor != null) {
                 item {
@@ -81,15 +80,21 @@ internal fun AcquiredRewardContent(
             }
         }
     }
-    selected?.let { reward ->
+    selected?.let { stack ->
+        val name = stack.next.name.value
+        val message = if (stack.count > 1) {
+            stringResource(R.string.reward_use_one_confirm, name, stack.count)
+        } else {
+            stringResource(R.string.reward_use_confirm, name)
+        }
         AlertDialog(
             onDismissRequest = { selected = null },
             title = { Text(stringResource(R.string.reward_use)) },
-            text = { Text(stringResource(R.string.reward_use_confirm, reward.name.value)) },
+            text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = {
                     selected = null
-                    onUse(reward)
+                    onUse(stack.next)
                 }) {
                     Text(stringResource(R.string.reward_use))
                 }
@@ -101,47 +106,59 @@ internal fun AcquiredRewardContent(
     }
 }
 
-@Composable
-private fun AcquiredRewardCard(reward: AcquiredReward, enabled: Boolean, onUse: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(reward.name.value, style = MaterialTheme.typography.titleMedium)
-            reward.description.value?.takeIf { it.isNotBlank() }?.let { Text(it) }
-            Text(stringResource(R.string.reward_acquired_at, localTime(reward.acquiredAt)))
-            reward.usedAt?.let { Text(stringResource(R.string.reward_used_at, localTime(it))) }
-            if (reward.usedAt == null) {
-                Button(onClick = onUse, enabled = enabled) { Text(stringResource(R.string.reward_use)) }
-            }
-        }
-    }
-}
-
-private fun localTime(value: String): String = runCatching {
-    DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm").withZone(ZoneId.systemDefault()).format(Instant.parse(value))
-}.getOrDefault(value)
-
 @Preview
 @Composable
 fun AcquiredRewardPreview() {
-    MaterialTheme {
-        AcquiredRewardContent(
-            state = InventoryState(
-                items = listOf(
-                    AcquiredReward(
-                        AcquiredReward.Id("preview"),
-                        RewardId(1),
-                        RewardName("映画を見る"),
-                        RewardDescription("好きな映画を1本"),
-                        "2026-11-07T00:00:00Z",
-                        null,
-                    ),
-                ),
-                loaded = true,
-            ),
-            onSelect = {},
-            onRefresh = {},
-            onMore = {},
-            onUse = {},
+    AcquiredRewardThemedPreview(isDark = false, used = false)
+}
+
+@Preview
+@Composable
+fun AcquiredRewardDarkPreview() {
+    AcquiredRewardThemedPreview(isDark = true, used = false)
+}
+
+@Preview
+@Composable
+fun AcquiredRewardUsedPreview() {
+    AcquiredRewardThemedPreview(isDark = false, used = true)
+}
+
+@Preview
+@Composable
+fun AcquiredRewardUsedDarkPreview() {
+    AcquiredRewardThemedPreview(isDark = true, used = true)
+}
+
+@Composable
+private fun AcquiredRewardThemedPreview(isDark: Boolean, used: Boolean) {
+    val rewards = listOf(
+        "映画を見る" to "好きな映画を1本",
+        "マッサージ" to "60分コース",
+        "マッサージ" to "60分コース",
+        "コーヒー豆" to null,
+        "コーヒー豆" to null,
+        "コーヒー豆" to null,
+        "ずっと気になっていた温泉旅館に一泊する" to "平日に有給を取って、朝食付きのプランでゆっくり過ごす",
+    ).mapIndexed { index, (name, description) ->
+        AcquiredReward(
+            AcquiredReward.Id("preview$index"),
+            RewardId(1),
+            RewardName(name),
+            RewardDescription(description),
+            "2026-11-07T00:00:00Z",
+            if (used) "2026-11-08T00:00:00Z" else null,
         )
+    }
+    MaterialTheme(colorScheme = RewardedTodoScheme(isDark)) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            AcquiredRewardContent(
+                state = InventoryState(used = used, items = rewards, loaded = true),
+                onSelect = {},
+                onRefresh = {},
+                onMore = {},
+                onUse = {},
+            )
+        }
     }
 }
