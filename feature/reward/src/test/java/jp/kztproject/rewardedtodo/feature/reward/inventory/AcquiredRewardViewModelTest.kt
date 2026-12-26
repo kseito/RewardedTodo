@@ -65,4 +65,21 @@ class AcquiredRewardViewModelTest {
         vm.state.value.items.map { it.id.value } shouldBe listOf("first", "second")
         vm.state.value.cursor shouldBe null
     }
+
+    @Test fun `unused rewards load every page while used rewards load one page at a time`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val get = mockk<GetAcquiredRewardsUseCase>()
+        coEvery { get.execute(any(), null) } returns AcquiredRewardPage(listOf(reward("first")), "next")
+        coEvery { get.execute(any(), "next") } returns AcquiredRewardPage(listOf(reward("second")), null)
+        val vm = AcquiredRewardViewModel(get, mockk())
+        vm.refresh()
+        advanceUntilIdle()
+        vm.state.value.items.map { it.id.value } shouldBe listOf("first", "second")
+        vm.state.value.cursor shouldBe null
+
+        vm.select(true)
+        advanceUntilIdle()
+        vm.state.value.items.map { it.id.value } shouldBe listOf("first")
+        vm.state.value.cursor shouldBe "next"
+    }
 }
