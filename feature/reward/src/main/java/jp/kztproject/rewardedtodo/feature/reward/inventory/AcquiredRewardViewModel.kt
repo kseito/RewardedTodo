@@ -43,20 +43,26 @@ class AcquiredRewardViewModel @Inject constructor(
         if (before.loading || (more && before.cursor == null)) return
         mutableState.value = before.copy(loading = true, error = null)
         viewModelScope.launch {
+            var latest = before.copy(error = null)
             try {
-                val page = getRewards.execute(before.used, if (more) before.cursor else null)
-                mutableState.value = before.copy(
-                    items = (if (more) before.items + page.items else page.items).distinctBy { it.id },
-                    cursor = page.nextCursor,
-                    loaded = true,
-                    error = null,
-                )
+                var append = more
+                do {
+                    val page = getRewards.execute(before.used, if (append) latest.cursor else null)
+                    latest = latest.copy(
+                        items = (if (append) latest.items + page.items else page.items).distinctBy { it.id },
+                        cursor = page.nextCursor,
+                        loaded = true,
+                    )
+                    append = true
+                    // 未使用の券は枚数をまとめて表示するため、全ページを取得する
+                } while (!before.used && latest.cursor != null)
+                mutableState.value = latest
             } catch (
                 e: CancellationException,
             ) {
                 throw e
             } catch (e: Exception) {
-                mutableState.value = before.copy(error = e)
+                mutableState.value = latest.copy(error = e)
             }
         }
     }
