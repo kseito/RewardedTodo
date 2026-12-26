@@ -6,13 +6,9 @@ tags:
 ---
 # 未連携では認証画面から先へ進めず、連携するとホーム画面に入れる。
 - runScript: stubs/reset.js
-- clearState
-- launchApp
 
 # 起動直後は認証画面
-- extendedWaitUntil:
-    visible: "Connect to Todoist"
-    timeout: 180000
+- runFlow: subflows/launch-with-clean-state.yaml
 
 # Todo / Reward / 設定のいずれにも到達できない
 - assertNotVisible: "Todo"

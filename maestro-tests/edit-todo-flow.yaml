@@ -5,8 +5,7 @@ tags:
 ---
 # Todo名は読み取り専用。獲得数をサーバーに保存し再起動後も反映する。
 - runScript: stubs/one-todo.js
-- clearState
-- launchApp
+- runFlow: subflows/launch-with-clean-state.yaml
 - runFlow: subflows/authenticate.yaml
 - extendedWaitUntil:
     visible: "Synced Task"
