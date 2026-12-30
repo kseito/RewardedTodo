@@ -1,6 +1,7 @@
 package jp.kztproject.rewardedtodo.feature.reward.inventory
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -28,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en")
@@ -105,6 +107,16 @@ class AcquiredRewardScreenTest {
         setContent(InventoryState(items = listOf(createReward(usedAt = null)), loading = true, loaded = true))
 
         composeRule.onNodeWithText("Mark as used").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `vouchers cannot be used and have no count until every page is loaded`() {
+        val rewards = listOf(createReward(usedAt = null, id = "newer"), createReward(usedAt = null, id = "older"))
+        setContent(InventoryState(items = rewards, cursor = "next", loaded = true, error = IOException()))
+
+        composeRule.onNodeWithText("Mark as used").assertIsNotEnabled()
+        composeRule.onNodeWithText("×2").assertDoesNotExist()
+        composeRule.onNodeWithText("Load more").assertIsEnabled()
     }
 
     @Test
