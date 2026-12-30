@@ -56,7 +56,7 @@ private const val MAX_BACK_VOUCHERS = 2
 private const val DISABLED_CONTENT_ALPHA = 0.5f
 
 @Composable
-internal fun RewardVoucher(stack: VoucherStack, enabled: Boolean, onUse: () -> Unit) {
+internal fun RewardVoucher(stack: VoucherStack, enabled: Boolean, showCount: Boolean = true, onUse: () -> Unit) {
     val backCount = (stack.count - 1).coerceAtMost(MAX_BACK_VOUCHERS)
     Box(Modifier.fillMaxWidth()) {
         for (depth in backCount downTo 1) {
@@ -68,7 +68,7 @@ internal fun RewardVoucher(stack: VoucherStack, enabled: Boolean, onUse: () -> U
                     .padding(top = StackOffset * depth, bottom = StackOffset * (backCount - depth)),
             )
         }
-        FrontVoucher(stack, enabled, onUse, Modifier.padding(bottom = StackOffset * backCount))
+        FrontVoucher(stack, enabled, showCount, onUse, Modifier.padding(bottom = StackOffset * backCount))
     }
 }
 
@@ -90,7 +90,13 @@ private fun BackVoucher(depth: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FrontVoucher(stack: VoucherStack, enabled: Boolean, onUse: () -> Unit, modifier: Modifier = Modifier) {
+private fun FrontVoucher(
+    stack: VoucherStack,
+    enabled: Boolean,
+    showCount: Boolean,
+    onUse: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colorScheme = MaterialTheme.colorScheme
     val isUsed = stack.next.usedAt != null
     Surface(
@@ -100,14 +106,14 @@ private fun FrontVoucher(stack: VoucherStack, enabled: Boolean, onUse: () -> Uni
         border = BorderStroke(1.dp, colorScheme.outlineVariant),
     ) {
         Row(Modifier.height(IntrinsicSize.Min).heightIn(min = VoucherMinHeight)) {
-            VoucherBody(stack.next, stack.count, isUsed, Modifier.weight(1f))
+            VoucherBody(stack.next, stack.count.takeIf { showCount && it > 1 }, isUsed, Modifier.weight(1f))
             if (isUsed) UsedStub() else UseStub(enabled, onUse)
         }
     }
 }
 
 @Composable
-private fun VoucherBody(reward: AcquiredReward, count: Int, isUsed: Boolean, modifier: Modifier = Modifier) {
+private fun VoucherBody(reward: AcquiredReward, count: Int?, isUsed: Boolean, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier.fillMaxHeight().padding(16.dp),
@@ -121,7 +127,7 @@ private fun VoucherBody(reward: AcquiredReward, count: Int, isUsed: Boolean, mod
                 fontWeight = FontWeight.Bold,
                 color = if (isUsed) colorScheme.onSurfaceVariant else colorScheme.onSurface,
             )
-            if (count > 1) VoucherCount(count)
+            count?.let { VoucherCount(it) }
         }
         reward.description.value?.takeIf { it.isNotBlank() }?.let {
             Text(text = it, style = MaterialTheme.typography.bodyMedium, color = colorScheme.onSurfaceVariant)
