@@ -92,7 +92,7 @@ interface RewardDetailViewModelModule {
 
 | スコープ | アノテーション | 使う場面 |
 |---------|-------------|---------|
-| アプリ全体で単一 | `@InstallIn(SingletonComponent::class)` | リポジトリ、DB、APIクライアント |
+| アプリ全体で単一 | `@InstallIn(SingletonComponent::class)` | リポジトリ、DataStore、APIクライアント |
 | ViewModel毎 | `@InstallIn(ActivityRetainedComponent::class)` | ViewModel経由で使うUseCase（`@HiltViewModel` は `FragmentComponent` から注入不可） |
 
 **モジュールファイルが存在しない場合**
