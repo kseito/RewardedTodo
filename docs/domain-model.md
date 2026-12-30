@@ -54,7 +54,7 @@ domain/todo/EditingTodo.kt
 | `isRepeat` | `Boolean` | リピートタスクか |
 
 **生成元**
-- TodoはTodoistから取得する。ローカルTodoとTodo用Room DBは廃止。
+- TodoはTodoistから取得し、端末には永続化しない。
 - 獲得枚数はサーバー設定と結合する。未設定は1。設定の読み書きには `ITaskRewardRepository` を使う。
 - タスク名はTodoistを正本とし、詳細画面では読み取り専用。
 
@@ -135,7 +135,7 @@ UIでは10回。開始時の残高が足りなければ全体を拒否する。�
 
 ### 4. Todoist同期（FetchTodoListUseCase）
 
-Todoistから対象タスクを全ページ取得し、Reward Serverの獲得枚数設定と結合してメモリに保持する。旧Todo用Roomの設定は移行しない。取得失敗時は既存メモリ状態を維持し、エラーを通知する。
+Todoistから対象タスクを全ページ取得し、Reward Serverの獲得枚数設定と結合してメモリに保持する。取得失敗時は既存メモリ状態を維持し、エラーを通知する。
 
 ---
 
