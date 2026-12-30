@@ -8,8 +8,6 @@ dependencies {
 
     // Coroutines
     implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-    implementation(libs.coroutines.adapter)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotest.assertions.core)
