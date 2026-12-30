@@ -69,7 +69,11 @@ internal fun AcquiredRewardContent(
         if (state.loaded && state.items.isEmpty()) Text(stringResource(R.string.reward_inventory_empty))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(stacks, key = { it.key }) { stack ->
-                RewardVoucher(stack, !state.loading) { selected = stack }
+                // 続きのページが残っている間は、枚数も最も古い券も確定しない
+                val isComplete = state.cursor == null
+                RewardVoucher(stack, enabled = !state.loading && isComplete, showCount = isComplete) {
+                    selected = stack
+                }
             }
             if (state.cursor != null) {
                 item {
