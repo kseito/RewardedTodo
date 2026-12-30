@@ -14,20 +14,15 @@ dependencies {
     implementation(project(":common:kvs"))
     implementation(libs.datastore.preferences)
     implementation(libs.moshi)
-    implementation(libs.retrofit.moshi)
 
     //Retrofit
     implementation(libs.retrofit.core)
 
     //Coroutines
     implementation(libs.coroutines.core)
-    implementation(libs.coroutines.adapter)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotest.assertions.core)
-    testImplementation(libs.mockwebserver)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.test.core)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.mockk)
     testImplementation(project(path = ":test:reward"))
