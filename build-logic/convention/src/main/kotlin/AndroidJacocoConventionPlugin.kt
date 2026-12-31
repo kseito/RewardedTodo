@@ -203,7 +203,6 @@ private val coverageExclusions = listOf(
     "**/data/**",
     "**/application/**",
     "**/domain/**",
-    "**/common/database/**",
     // ViewModel (画面に描画されず VRT では到達しない。網羅は単体テスト側の領分)
     "**/*ViewModel.*",
     "**/*ViewModel\$*.*",
@@ -230,8 +229,6 @@ private val coverageExclusions = listOf(
     "**/hilt_aggregated_deps/**",
     "**/*_HiltComponents*.*",
     "**/*_ComponentTreeDeps*.*",
-    // Room
-    "**/*_Impl.*",
     // Showkase / KSP 生成物
     "**/*Showkase*Codegen*.*",
     "**/ShowkaseMetadata*.*",
