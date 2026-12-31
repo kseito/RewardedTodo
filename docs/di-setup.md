@@ -49,7 +49,7 @@ RewardDetailViewModelModule (@ViewModelComponent)
 
 ### SingletonComponent（アプリ全体で単一インスタンス）
 
-リポジトリ実装・DB・APIクライアントはすべてSingletonにする。
+リポジトリ実装・DataStore・APIクライアントはすべてSingletonにする。
 
 | モジュール | 提供/バインドするもの |
 |-----------|-------------------|
@@ -99,7 +99,7 @@ RewardDetailViewModelModule (@ViewModelComponent)
 | アノテーション | 使う場面 | 例 |
 |-------------|---------|---|
 | `@Binds` | インターフェース→実装クラスの紐づけ | `IRewardRepository` → `RewardRepository` |
-| `@Provides` | Retrofitなど複数の依存を組み合わせて生成するとき | `RewardServerApi`, `AppDatabase` |
+| `@Provides` | Retrofitなど複数の依存を組み合わせて生成するとき | `RewardServerApi`, `TodoistApi` |
 
 ---
 
@@ -107,12 +107,12 @@ RewardDetailViewModelModule (@ViewModelComponent)
 
 1. `app/di/{domain}/` ディレクトリを作成
 2. リポジトリのバインドモジュールを作成（`@InstallIn(SingletonComponent::class)`）
-3. DB/APIが必要なら提供モジュールを作成（`@Provides @Singleton`）
+3. APIクライアントが必要なら提供モジュールを作成（`@Provides @Singleton`）
 4. UseCase用のバインドモジュールを作成（`@InstallIn(ActivityRetainedComponent::class)`）
 5. 集約モジュール（`XxxModule`）を作成し、上記をまとめて `includes` に列挙
 
 詳細な手順は `docs/how-to-add-new-feature.md` を参照。
 
-Todo用RoomのDIは廃止。TodoRepositoryはSingletonのメモリ状態を持ち、ITaskRewardRepositoryはdata:ticketのTaskRewardRepositoryへバインドする。
+TodoRepositoryはSingletonのメモリ状態を持ち、ITaskRewardRepositoryはdata:ticketのTaskRewardRepositoryへバインドする。
 
-報酬RoomのDB/DAO/DIとcommon:databaseは廃止。RewardRepositoryModuleはIRewardRepository、ILotteryRepository、IAcquiredRewardRepositoryをAPI実装へバインドする。
+RewardRepositoryModuleはIRewardRepository、ILotteryRepository、IAcquiredRewardRepositoryをAPI実装へバインドする。

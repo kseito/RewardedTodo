@@ -34,8 +34,8 @@
 |-----------|------|
 | JUnit 4 | テストランナーの基本。`@Test` / `@Before` / `@After` |
 | MockK | 依存（リポジトリ・UseCase）のモック。coroutine 対応の `coEvery` / `coVerify` を使う |
-| Truth / AssertJ | アサーション。両方が混在しているため、**同一モジュール内の既存テストに合わせる** |
-| Robolectric | Android フレームワークに依存するテスト（Room DAO、VRT）でのみ使う |
+| Kotest assertions | アサーション。`shouldBe` などの matcher に統一する |
+| Robolectric | Android フレームワークに依存するテスト（Compose UI、一部の ViewModel、VRT）でのみ使う |
 | kotlinx-coroutines-test | suspend 関数のテスト。`runTest` で包む |
 | Kotest (ShouldSpec) | 一部の ViewModel テストで使用（例: `TodoListViewModelTest`） |
 
@@ -60,22 +60,25 @@ class LotteryInteractorTest {
 
 参照: `application/reward/src/test/.../LotteryInteractorTest.kt`
 
-**data 層（Room DAO）** — Robolectric + in-memory データベースを使う。
+**data 層（リポジトリ）** — API インターフェースを MockK でモックし、素の JVM テストで状態の保持とエラー時の挙動を検証する。
 
 ```kotlin
-@RunWith(RobolectricTestRunner::class)
-class TodoDaoTest {
-    @Before
-    fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            AppDatabase::class.java,
-        ).allowMainThreadQueries().build()
+class TodoRepositoryTest {
+    private val api = mockk<TodoistApi>()
+    private val settings = mockk<ITaskRewardRepository>()
+    private val repository = TodoRepository(api, settings)
+
+    @Test
+    fun `failed settings fetch does not replace existing values with defaults`() = runTest {
+        // ...
+        coEvery { settings.findAll() } throws IllegalStateException("offline")
+        shouldThrow<IllegalStateException> { repository.sync() }
+        repository.findAll().first().single().numberOfTicketsObtained shouldBe 3
     }
 }
 ```
 
-参照: `data/todo/src/test/.../TodoDaoTest.kt`
+参照: `data/todo/src/test/.../TodoRepositoryTest.kt`
 
 **feature 層（ViewModel）** — `Dispatchers.setMain` + `StandardTestDispatcher` でメインディスパッチャを差し替え、UseCase を MockK でモックする。
 
@@ -182,7 +185,7 @@ VRT で描画されないコードはノイズになるため除外済み：
 
 - 非UI層（`data` / `application` / `domain`）と ViewModel（これらの網羅はユニットテストの領分）
 - Activity / Navigation / DI / 例外クラス
-- Hilt / Room / Showkase / Compose コンパイラの生成コード
+- Hilt / Showkase / Compose コンパイラの生成コード
 
 つまりレポートの数値は「**UI（Composable）コードのうち、VRT のスクリーンショットで実際に描画された割合**」を表す。
 

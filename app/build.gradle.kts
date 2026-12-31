@@ -141,8 +141,8 @@ dependencies {
     implementation(project(":common:rewardserver"))
     implementation(libs.kotlin.stdlib)
 
+    implementation(libs.core.ktx)
     implementation(libs.activity.compose)
-    implementation(libs.preference)
     implementation(libs.datastore.preferences)
     implementation(libs.androidx.browser)
 
@@ -156,15 +156,12 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.navigation3)
     implementation(libs.kotlinx.serialization.core)
 
-    // Room
-
     // Dagger
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
     // Retrofit
     implementation(libs.retrofit.core)
-    implementation(libs.coroutines.adapter)
     implementation(libs.retrofit.moshi)
     implementation(libs.okhttp.interceptor)
     implementation(libs.moshi)
@@ -186,7 +183,6 @@ dependencies {
     testImplementation(libs.mockwebserver)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.roborazzi.rule)
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation(project(":feature:reward"))

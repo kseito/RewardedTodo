@@ -13,7 +13,7 @@ The project is organized into the following modules:
 - **domain**: Domain layer modules (reward, todo)
 - **data**: Data layer modules (reward, todo, ticket, todoist)
 - **application**: Application layer modules (reward, todo)
-- **common**: Common utilities (database, kvs, ui)
+- **common**: Common utilities (kvs, rewardserver, ui)
 - **test**: Test modules
 
 ## Tech Stack
@@ -21,7 +21,7 @@ The project is organized into the following modules:
 - **UI**: Jetpack Compose with Material Design
 - **Architecture**: Clean Architecture + MVVM
 - **Dependency Injection**: Dagger Hilt
-- **Database**: Room
+- **Local Storage**: DataStore (Preferences)
 - **Networking**: Retrofit with Moshi
 - **Asynchronous Programming**: Coroutines
 - **Navigation**: Jetpack Navigation Compose

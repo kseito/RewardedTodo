@@ -23,18 +23,13 @@ dependencies {
     implementation(project(path = ":common:ui"))
 
     implementation(libs.kotlin.stdlib)
-    implementation(libs.core.ktx)
-    implementation(libs.fragment.ktx)
 
     // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.activity.compose)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling)
-    implementation(libs.androidx.compose.livedata)
-    implementation(libs.constraintlayout.compose)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.navigation3.runtime)
     implementation(libs.kotlinx.serialization.core)
@@ -43,8 +38,6 @@ dependencies {
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.mockk)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.espresso.core)
     testImplementation(libs.coroutines.test)
 
     //Dagger

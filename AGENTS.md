@@ -8,9 +8,9 @@ This Android project implements **Clean Architecture** with a **multi-modular st
 
 - **Domain Layer** (`/domain/reward`, `/domain/todo`) - Business entities, use cases interfaces, repository interfaces
 - **Application Layer** (`/application/reward`, `/application/todo`) - Use case implementations (interactors) containing business logic
-- **Data Layer** (`/data/*`) - Repository implementations, Room database access, external APIs (Todoist)
+- **Data Layer** (`/data/*`) - Repository implementations, DataStore access, external APIs (Todoist / Reward Server)
 - **Feature Layer** (`/feature/*`) - ViewModels, UI screens (mix of Views and Compose), navigation
-- **Common Layer** (`/common/*`) - Shared utilities (database, encrypted storage, UI components)
+- **Common Layer** (`/common/*`) - Shared utilities (DataStore keys, Reward Server API, UI components)
 
 ### Key Patterns
 - **Use Case/Interactor Pattern**: Each business operation has a use case interface implemented by an interactor
@@ -102,8 +102,6 @@ The project uses 17 modules organized by domain (see `settings.gradle.kts` for t
 | ViewModel | 画面名 + `ViewModel` | `RewardListViewModel` |
 | Compose Screen | 画面名 + `Screen` | `RewardListScreen` |
 | Navigation | 画面名 + `Navigation` | `RewardListNavigation` |
-| DAO | ドメイン名 + `Dao` | `RewardDao` |
-| Room Entity | ドメイン名 + `Entity` | `RewardEntity` |
 | API インターフェース | サービス名 + `Api` | `TodoistApi`, `RewardServerApi` |
 | 例外 | 説明 + `Exception` | `LackOfTicketsException` |
 | Value Object | ドメイン名 + 属性名（suffix なし） | `RewardId`, `RewardName`, `Probability` |
@@ -114,7 +112,7 @@ The project uses 17 modules organized by domain (see `settings.gradle.kts` for t
 
 - `@JvmInline value class` で定義し、プリミティブ型をラップして型安全性を確保する
 - 取り違えると問題になるフィールド（ID、名前、確率など）に使う
-- domain層にのみ定義し、data層ではEntityへの変換時にアンラップする
+- domain層にのみ定義し、data層ではリクエストDTOへの変換時にアンラップする
 
 ```kotlin
 // 良い例: 型で区別できる
@@ -138,7 +136,6 @@ fun findBy(id: Int): Reward?
 {root}.application.{domain}.model.error # アプリ層の例外
 {root}.data.{domain}              # リポジトリ実装
 {root}.data.{domain}.repository   # リポジトリ実装クラス
-{root}.data.{domain}.database     # Room関連
 {root}.data.{domain}.network      # APIクライアント
 {root}.data.{domain}.network.model # リクエスト/レスポンスDTO
 {root}.feature.{domain}           # ViewModel

@@ -8,9 +8,9 @@ This Android project implements **Clean Architecture** with a **multi-modular st
 
 - **Domain Layer** (`/domain/reward`, `/domain/todo`) - Business entities, use cases interfaces, repository interfaces
 - **Application Layer** (`/application/reward`, `/application/todo`) - Use case implementations (interactors) containing business logic
-- **Data Layer** (`/data/*`) - Repository implementations, Room database access, external APIs (Todoist)
+- **Data Layer** (`/data/*`) - Repository implementations, DataStore access, external APIs (Todoist / Reward Server)
 - **Feature Layer** (`/feature/*`) - ViewModels, UI screens (mix of Views and Compose), navigation
-- **Common Layer** (`/common/*`) - Shared utilities (database, encrypted storage, UI components)
+- **Common Layer** (`/common/*`) - Shared utilities (DataStore keys, Reward Server API, UI components)
 
 ### Key Patterns
 - **Use Case/Interactor Pattern**: Each business operation has a use case interface implemented by an interactor

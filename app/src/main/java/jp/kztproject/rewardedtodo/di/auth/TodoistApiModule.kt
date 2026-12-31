@@ -1,6 +1,5 @@
 package jp.kztproject.rewardedtodo.di.auth
 
-import com.jakewharton.retrofit2.adapter.kotlin.coroutines.CoroutineCallAdapterFactory
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -67,7 +66,6 @@ class TodoistApiModule {
             .baseUrl(BuildConfig.TODOIST_API_URL)
             .client(client)
             .addConverterFactory(MoshiConverterFactory.create(moshi))
-            .addCallAdapterFactory(CoroutineCallAdapterFactory())
             .build()
             .create(TodoistApi::class.java)
     }
