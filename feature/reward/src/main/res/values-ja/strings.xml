@@ -47,9 +47,13 @@
     <string name="reward_inventory_empty">該当するごほうびはありません</string>
     <string name="reward_acquired_at">獲得日時: %1$s</string>
     <string name="reward_used_at">使用日時: %1$s</string>
+    <plurals name="reward_voucher_count">
+        <item quantity="other">%d枚</item>
+    </plurals>
     <string name="reward_use">使用済みにする</string>
     <string name="reward_more">さらに表示</string>
     <string name="reward_use_confirm">「%1$s」を使用済みにします。この操作は取り消せません。</string>
+    <string name="reward_use_one_confirm">「%1$s」%2$d枚のうち1枚を使用済みにします。この操作は取り消せません。</string>
     <string name="reward_cancel">キャンセル</string>
     <string name="reward_pending">前回の抽選結果を確認してください。確認が完了するまで新しい抽選はできません。</string>
     <string name="reward_retry_lottery">抽選結果を確認</string>

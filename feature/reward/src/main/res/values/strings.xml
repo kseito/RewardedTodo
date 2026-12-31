@@ -55,9 +55,14 @@
     <string name="reward_inventory_empty">No rewards to display</string>
     <string name="reward_acquired_at">Acquired: %1$s</string>
     <string name="reward_used_at">Used: %1$s</string>
+    <plurals name="reward_voucher_count">
+        <item quantity="one">%d voucher</item>
+        <item quantity="other">%d vouchers</item>
+    </plurals>
     <string name="reward_use">Mark as used</string>
     <string name="reward_more">Load more</string>
     <string name="reward_use_confirm">Mark “%1$s” as used? This cannot be undone.</string>
+    <string name="reward_use_one_confirm">Mark 1 of your %2$d “%1$s” vouchers as used? This cannot be undone.</string>
     <string name="reward_cancel">Cancel</string>
     <string name="reward_pending">Check the previous lottery result before starting another draw.</string>
     <string name="reward_retry_lottery">Check lottery result</string>
